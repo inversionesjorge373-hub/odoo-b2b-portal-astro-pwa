@@ -1,0 +1,36 @@
+---
+/**
+ * Página del Catálogo y Cotizador en Línea (/catalogo)
+ * ----------------------------------------------------------------------------
+ * Ensambla la vista del catálogo B2B delegando la lógica interactiva a los
+ * módulos tipados ubicados en src/scripts/catalog/.
+ */
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CatalogHeader from "../components/catalog/CatalogHeader.astro";
+import CatalogFilters from "../components/catalog/CatalogFilters.astro";
+import CatalogGrid from "../components/catalog/CatalogGrid.astro";
+import QuoteDrawer from "../components/catalog/QuoteDrawer.astro";
+import CatalogFooter from "../components/catalog/CatalogFooter.astro";
+---
+
+<BaseLayout
+  title="Catálogo y Cotizador en Línea | Cable & Wireless Maracay"
+  description="Catálogo actualizado de CCTV Hikvision, Ezviz, redes Ruijie, cableado UTP, energía solar LiFePO4 y herramientas disponibles en Maracay."
+  bodyClass="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col"
+>
+  <CatalogHeader />
+
+  <main class="max-w-7xl mx-auto w-full px-4 py-8 flex-1">
+    <CatalogFilters />
+    <CatalogGrid />
+  </main>
+
+  <QuoteDrawer />
+  <CatalogFooter />
+
+  <script>
+    import { initCatalog } from "../scripts/catalog/initCatalog";
+    initCatalog();
+  </script>
+</BaseLayout>

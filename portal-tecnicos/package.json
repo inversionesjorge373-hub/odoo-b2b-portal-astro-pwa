@@ -1,0 +1,25 @@
+{
+  "name": "cw-portal-tecnicos",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --port 4322",
+    "build": "astro build",
+    "start": "node ./dist/server/entry.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "^8.3.4",
+    "@astrojs/tailwind": "^5.1.2",
+    "astro": "^4.16.18",
+    "pdfkit": "^0.15.2",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^3.4.17"
+  },
+  "devDependencies": {
+    "@types/pdfkit": "^0.13.5",
+    "@types/pg": "^8.11.10",
+    "@types/qrcode": "^1.5.5"
+  }
+}

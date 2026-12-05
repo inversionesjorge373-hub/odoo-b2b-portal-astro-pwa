@@ -1,0 +1,27 @@
+---
+/**
+ * Cuadrícula de Productos y Paginación (CatalogGrid)
+ * ----------------------------------------------------------------------------
+ * Aloja las tarjetas renderizadas dinámicamente desde catalogo.json, el estado
+ * vacío cuando una búsqueda no arroja coincidencias y el botón "Mostrar más".
+ */
+---
+
+<!-- Cuadrícula de Productos -->
+<div id="grid-productos" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+
+<!-- Estado sin resultados -->
+<div id="sin-resultados" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+  <p class="text-base font-bold text-slate-800">No encontramos equipos con ese criterio.</p>
+  <p class="text-xs text-slate-500 mt-1">Prueba con otra palabra clave o escríbenos directo para ubicar el modelo en almacén.</p>
+  <button id="btn-reset-filtros" type="button" class="mt-4 bg-sky-600 text-white text-xs font-bold px-4 py-2 rounded-lg">
+    Ver todos los productos
+  </button>
+</div>
+
+<!-- Botón Cargar Más -->
+<div id="contenedor-mas" class="hidden mt-8 text-center">
+  <button id="btn-mas" type="button" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-xl shadow-sm transition">
+    Mostrar más productos
+  </button>
+</div>

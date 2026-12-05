@@ -1,0 +1,110 @@
+---
+/**
+ * Barra de Búsqueda, Filtros y Pre-selección del Catálogo de Técnicos (Fase 8C-1)
+ * ----------------------------------------------------------------------------
+ * - Etiqueta limpia TIER_WHOLESALE.
+ * - En Móvil: Categorías y Subcategorías en 1 sola fila deslizable con el pulgar
+ *   (estilo pestañas horizontales de Binance) para ver los productos de inmediato.
+ * - En Escritorio (PC): Mantiene todas las categorías visibles con salto normal.
+ * - Incluye barra flotante rápida en móvil cuando hay equipos seleccionados.
+ */
+---
+
+<section class="bg-white dark:bg-[#181A20] rounded-2xl border border-slate-200 dark:border-[#2B3139] p-3.5 sm:p-5 shadow-xs mb-5 space-y-3.5">
+  <div class="flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="bg-sky-100 text-sky-800 text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+          TIER_WHOLESALE · 1.25
+        </span>
+        <span id="sync-fecha" class="text-xs font-semibold text-slate-400">
+          Verificando sincronización...
+        </span>
+      </div>
+      <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1 truncate">
+        Catálogo de Equipos en Stock
+      </h1>
+      <p id="contador-resultados" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+        Cargando inventario disponible hoy...
+      </p>
+    </div>
+
+    <!-- Botón superior de Pre-selección Rápida -->
+    <button
+      id="btn-abrir-seleccion"
+      type="button"
+      class="shrink-0 inline-flex items-center gap-2 bg-slate-900 dark:bg-sky-600 hover:bg-sky-700 dark:hover:bg-sky-500 active:scale-95 text-white text-xs font-extrabold uppercase tracking-wider px-3.5 sm:px-4 py-2.5 rounded-xl shadow-xs transition"
+    >
+      <svg class="w-4 h-4 text-sky-400 dark:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+      <span class="hidden sm:inline">Pre-selección</span>
+      <span id="badge-count" class="bg-sky-500 dark:bg-white text-slate-950 px-2 py-0.5 rounded-md text-xs font-black">0</span>
+      <span id="badge-total" class="hidden lg:inline border-l border-white/25 pl-2 font-black">$ 0.00</span>
+    </button>
+  </div>
+
+  <!-- Buscador + Ordenamiento -->
+  <div class="flex flex-col sm:flex-row gap-2.5">
+    <div class="relative flex-1">
+      <input
+        id="q"
+        type="search"
+        placeholder="Buscar por código [SKU], modelo o marca (ej: H1C, ColorVu, Cat6, LiFePO4)..."
+        class="w-full rounded-xl border border-slate-300 dark:border-[#2B3139] bg-slate-50 dark:bg-[#1E2329] pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white focus:border-sky-500 focus:outline-none"
+      />
+      <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <label for="orden" class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase shrink-0">
+        Ordenar:
+      </label>
+      <select
+        id="orden"
+        class="w-full sm:w-auto rounded-xl border border-slate-300 dark:border-[#2B3139] bg-slate-50 dark:bg-[#1E2329] px-3.5 py-2.5 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:border-sky-500"
+      >
+        <option value="destacados">Destacados</option>
+        <option value="az">Nombre (A - Z)</option>
+        <option value="menor">Precio: Menor a Mayor</option>
+        <option value="mayor">Precio: Mayor a Menor</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Nivel 1: Categorías (1 fila deslizable en móvil, multi-fila en PC) -->
+  <div
+    id="filtros-cat"
+    class="flex flex-nowrap md:flex-wrap items-center gap-2 overflow-x-auto md:overflow-visible pb-1 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+  ></div>
+
+  <!-- Nivel 2: Subcategorías (1 fila deslizable en móvil, multi-fila en PC) -->
+  <div
+    id="filtros-subcat"
+    class="hidden pt-2.5 border-t border-slate-100 dark:border-[#2B3139] flex-nowrap md:flex-wrap items-center gap-2 overflow-x-auto md:overflow-visible pb-1 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+  ></div>
+</section>
+
+<!-- BARRA FLOTANTE DE PRE-SELECCIÓN EN MÓVIL (Solo aparece cuando hay >= 1 equipo elegido) -->
+<div
+  id="floating-selection-bar"
+  class="md:hidden hidden fixed left-3.5 right-3.5 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20"
+>
+  <button
+    id="btn-abrir-seleccion-floating"
+    type="button"
+    class="w-full rounded-2xl bg-slate-900 dark:bg-sky-600 text-white px-4 py-3 shadow-xl border border-slate-700 dark:border-sky-400/40 flex items-center justify-between gap-3 active:scale-98 transition"
+  >
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span id="floating-badge-count" class="bg-emerald-500 text-white text-xs font-black px-2.5 py-0.5 rounded-lg">
+        0
+      </span>
+      <span class="text-xs font-extrabold uppercase tracking-wide truncate">
+        Ver Pre-selección / Cotizar
+      </span>
+    </div>
+    <span id="floating-badge-total" class="text-sm font-black shrink-0">$ 0.00 →</span>
+  </button>
+</div>

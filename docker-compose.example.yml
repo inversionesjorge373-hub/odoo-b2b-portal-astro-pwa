@@ -1,0 +1,94 @@
+services:
+  # 1. Web pública estática (www.cableywireless.com y /catalogo)
+  web:
+    build: .
+    container_name: cableywireless-web
+    restart: unless-stopped
+    volumes:
+      - catalogo_data:/usr/share/nginx/html/catalogo-data:ro
+    networks: [tunnel_net]
+
+  # 2. Sincronizador diario a las 00:00 (America/Caracas) Odoo -> Catálogo Público (1.35) + Técnicos (1.25)
+  sync:
+    image: node:22-alpine
+    container_name: cableywireless-sync
+    restart: unless-stopped
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      TZ: America/Caracas
+      CATALOG_OUT_DIR: /catalogo-data
+      CATALOG_MAYOR_OUT_DIR: /catalogo-mayor
+      MAYOR_PRICE_MULTIPLIER: "1.25"
+    volumes:
+      - ./scripts:/app/scripts:ro
+      - catalogo_data:/catalogo-data
+      - catalogo_mayor_data:/catalogo-mayor
+    command: >
+      sh -c "apk add --no-cache tzdata >/dev/null 2>&1 || true;
+      node /app/scripts/sync-odoo.mjs || true;
+      echo '0 0 * * * node /app/scripts/sync-odoo.mjs > /proc/1/fd/1 2> /proc/1/fd/2' > /etc/crontabs/root &&
+      exec crond -f -l 8"
+    networks: [tunnel_net]
+
+  # 3. Base de datos PostgreSQL dedicada al Portal/CRM de Técnicos (preparada para n8n)
+  tecnicos-db:
+    image: postgres:16-alpine
+    container_name: cw-tecnicos-db
+    restart: unless-stopped
+    environment:
+      TZ: America/Caracas
+      POSTGRES_DB: cw_portal_db
+      POSTGRES_USER: cw_portal
+      POSTGRES_PASSWORD: ${PORTAL_DB_PASSWORD}
+    volumes:
+      - tecnicos_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cw_portal -d cw_portal_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [portal_db_net, tunnel_net]
+
+  # 4. Aplicación privada de Técnicos (portal.example.com)
+  portal-tecnicos:
+    build: ./portal-tecnicos
+    container_name: cw-portal-tecnicos
+    restart: unless-stopped
+    depends_on:
+      tecnicos-db:
+        condition: service_healthy
+    environment:
+      TZ: America/Caracas
+      HOST: 0.0.0.0
+      PORT: 3000
+      DB_HOST: cw-tecnicos-db
+      DB_PORT: 5432
+      DB_NAME: cw_portal_db
+      DB_USER: cw_portal
+      DB_PASSWORD: ${PORTAL_DB_PASSWORD}
+      PORTAL_SECRET: ${PORTAL_SECRET}
+      PORTAL_ADMIN_EMAIL: ${PORTAL_ADMIN_EMAIL:-}
+      PORTAL_ADMIN_PASSWORD: ${PORTAL_ADMIN_PASSWORD:-}
+      PORTAL_ADMIN_NAME: ${PORTAL_ADMIN_NAME:-Administrador C&W}
+      PORTAL_ADMIN_PHONE: ${PORTAL_ADMIN_PHONE:-+58 412-0000000}
+      CATALOG_MAYOR_FILE: /app/catalogo-mayor/catalogo-mayor.json
+      CATALOG_PUBLIC_IMG_DIR: /app/catalogo-publico/img
+      TECH_ORDERS_WA: "584120000000"
+    volumes:
+      - catalogo_data:/app/catalogo-publico:ro
+      - catalogo_mayor_data:/app/catalogo-mayor:ro
+    networks: [tunnel_net, portal_db_net]
+
+volumes:
+  catalogo_data:
+  catalogo_mayor_data:
+  tecnicos_pg_data:
+
+networks:
+  tunnel_net:
+    external: true
+    name: cloudflare_tunnel_net
+  portal_db_net:
+    driver: bridge

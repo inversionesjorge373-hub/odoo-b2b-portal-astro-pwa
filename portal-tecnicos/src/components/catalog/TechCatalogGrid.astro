@@ -1,0 +1,27 @@
+---
+/**
+ * Cuadrícula de Equipos Mayoristas y Paginación (TechCatalogGrid)
+ * ----------------------------------------------------------------------------
+ * Aloja las tarjetas con precio fijo TIER_WHOLESALE y paginación.
+ */
+---
+
+<div id="grid-productos" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+
+<div id="sin-resultados" class="hidden bg-white dark:bg-[#181A20] rounded-2xl border border-slate-200 dark:border-[#2B3139] p-12 text-center">
+  <p class="text-base font-bold text-slate-800 dark:text-slate-100">No encontramos equipos con ese criterio.</p>
+  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Verifica el código SKU o restablece los filtros activos.</p>
+  <button id="btn-reset-filtros" type="button" class="mt-4 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-4 py-2 rounded-lg">
+    Ver todo el catálogo
+  </button>
+</div>
+
+<div id="contenedor-mas" class="hidden mt-8 text-center">
+  <button
+    id="btn-mas"
+    type="button"
+    class="bg-white dark:bg-[#181A20] hover:bg-slate-100 dark:hover:bg-[#2B3139] border border-slate-300 dark:border-[#2B3139] text-slate-800 dark:text-slate-100 font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-xl shadow-sm transition"
+  >
+    Mostrar más productos
+  </button>
+</div>
